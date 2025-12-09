@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="./assets/css/bootstrap.css">
+    <link rel="stylesheet" href="./assets/css/style.css">
+
+</head>
+
+<body>
+    <h1>
+        Student Management System
+    </h1>
+
+    <form action="" id="form">
+
+        <div>
+            <label for="name">Name : </label>
+            <input type="text" id="name" required>
+        </div>
+        <div>
+            <label for="age">Age : </label>
+            <input type="number" id="age" required>
+        </div>
+        <div class="gender-box">
+            <label>Gender :</label>
+
+            <div class="gender-options">
+                <label class="gender-item">
+                    <input type="radio" name="gender" value="Male" id="male" required>
+                    Male
+                </label>
+
+                <label class="gender-item">
+                    <input type="radio" name="gender" value="Female" id="female" required>
+                    Female
+                </label>
+            </div>
+        </div>
+
+        <div>
+            <label for="course">Course : </label>
+            <select name="" id="course" required>
+                <option value="">Please select any course</option>
+                <option value="1">Full stack development</option>
+                <option value="2">UI UX Design</option>
+                <option value="3">AI ML Data Science</option>
+                <option value="4">Cyber Security</option>
+            </select>
+        </div>
+        <br>
+        <button id="submit">
+            Submit
+        </button>
+    </form>
+
+    <table border="1" width="500px">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Course</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+
+        </tbody>
+    </table>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+        class Student {
+            constructor(name, age, gender, course) {
+                this.name = name;
+                this.age = age;
+                this.gender = gender;
+                this.course = course;
+            }
+        }
+
+        class StudentManager {
+            constructor() {
+                this.students = [];
+                this.editIndex = null;
+            }
+
+            addOrEditStudent(e) {
+                e.preventDefault();
+                let nameVal = document.querySelector("#name");
+                let ageVal = document.querySelector("#age");
+                let genderVal = document.querySelector("input[name='gender']:checked");
+                let courseVal = document.querySelector("#course");
+
+                if (nameVal === "" || ageVal === "" || !genderVal || courseVal === "") {
+                    Swal.fire({
+                        icon: "warning",
+                        title: "All Fields Are Required!",
+                        text: "Please fill out all form Details.",
+                        confirmButtonColor: "#ff5fa2"
+                    });
+                    return;
+                }
+
+                if (this.editIndex != null) {
+                    this.students[this.editIndex].name = nameVal.value;
+                    this.students[this.editIndex].age = ageVal.value;
+                    this.students[this.editIndex].gender = genderVal.value;
+                    this.students[this.editIndex].course = courseVal.value;
+                } else {
+                    const s1 = new Student(nameVal.value, ageVal.value, genderVal.value, courseVal.value);
+                    this.students.push(s1);
+                }
+
+                let button = document.querySelector("#submit");
+
+                this.displayStudent();
+                this.editIndex = null;
+                button.innerHTML = "Submit";
+                nameVal.value = "";
+                ageVal.value = "";
+                document.querySelectorAll("input[name='gender']").forEach(r => r.checked = false);
+                courseVal.value = "";
+
+            }
+            displayStudent() {
+                const tbody = document.getElementById("tbody");
+
+                tbody.innerHTML = "";
+                this.students.forEach((stu, idx) => {
+                    tbody.innerHTML += `
+                        <tr align="center">
+                            <td>${idx + 1}</td>
+                            <td>${stu.name}</td>
+                            <td>${stu.age}</td>
+                            <td>${stu.gender}</td>
+                            <td>${this.getCourse(stu.course)}</td>
+                            <td>
+                                <button class="action-btn edit-btn" onclick="manager.updateStudent(${idx})">Edit</button>
+                                <button class="action-btn delete-btn" onclick="manager.deleteStudent(${idx})">Delete</button>
+                            </td>
+                        </tr>
+                    `
+                });
+            }
+
+            updateStudent(idx) {
+                this.editIndex = idx;
+                const stu = this.students[this.editIndex];
+
+                let nameVal = document.querySelector("#name");
+                let ageVal = document.querySelector("#age");
+                document.querySelector(`input[value='${stu.gender}']`).checked = true;
+                let courseVal = document.querySelector("#course");
+                let button = document.querySelector("#submit");
+
+                nameVal.value = stu.name;
+                ageVal.value = stu.age;
+                courseVal.value = stu.course;
+                button.innerHTML = "Update";
+            }
+
+            deleteStudent(idx) {
+                this.students.splice(idx, 1);
+                this.displayStudent();
+            }
+
+
+            getCourse(courseID) {
+                switch (courseID) {
+                    case "1":
+                        return "Full stack development"
+                    case "2":
+                        return "UI UX Design"
+                    case "3":
+                        return "AI ML Data Science"
+                    case "4":
+                        return "Cyber Security"
+                }
+            }
+        }
+
+        const manager = new StudentManager();
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let button = document.getElementById("submit");
+            button.addEventListener("click", function (e) {
+                manager.addOrEditStudent(e);
+            })
+        })
+    </script>
+
+</body>
+
+</html>
